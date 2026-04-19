@@ -1,0 +1,28 @@
+{
+  "overview": "Helium Dock is an all-in-one online music lab for learning and practicing Indian and Western instruments. Play interactive instruments like Harmonium, Piano, Tabla, Tanpura, Guitar, and more — all in your browser. Features structured lessons from beginner to advanced, daily practice tracking, reverb effects, and demo sequences.",
+  "features": [
+    "9 interactive instruments: Harmonium, Piano, Tabla, Tanpura, Drum Pad, Guitar, Synth, Voice Trainer, Raga Trainer",
+    "Tone.js polyphonic audio engine with reverb toggle and intensity slider",
+    "Demo auto-play sequences with visual key/pad animation",
+    "Structured curriculum: Notes → Alankars → Ragas → Improvisation → Riyaz",
+    "Practice session tracking with duration and instrument history",
+    "Blog with music education articles",
+    "Dark/light theme toggle",
+    "Mobile-first responsive design with landscape orientation prompt",
+    "SEO optimized with JSON-LD schema markup"
+  ],
+  "category": "music-education",
+  "tags": [
+    "music",
+    "instruments",
+    "learning",
+    "harmonium",
+    "piano",
+    "tabla",
+    "indian-music",
+    "web-audio",
+    "tone-js",
+    "education"
+  ],
+  "last_updated": "2026-04-19T11:04:51.331Z"
+}

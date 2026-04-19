@@ -1,0 +1,45 @@
+type UserId = principal;
+type Timestamp = int;
+type PracticeSession = 
+ record {
+   date: Timestamp;
+   duration: nat;
+   instrument: text;
+   userId: UserId;
+ };
+type LessonProgress = 
+ record {
+   completed: bool;
+   completedAt: Timestamp;
+   lessonId: text;
+   userId: UserId;
+ };
+type ContactSubmission = 
+ record {
+   email: text;
+   message: text;
+   name: text;
+   submittedAt: Timestamp;
+ };
+type BlogPost = 
+ record {
+   author: text;
+   content: text;
+   excerpt: text;
+   id: text;
+   publishedAt: Timestamp;
+   slug: text;
+   title: text;
+ };
+service : {
+  createBlogPost: (id: text, title: text, slug: text, excerpt: text, content:
+   text, publishedAt: Timestamp, author: text) -> ();
+  getAllBlogPosts: () -> (vec BlogPost) query;
+  getBlogPostBySlug: (slug: text) -> (opt BlogPost) query;
+  getLessonProgress: () -> (vec LessonProgress) query;
+  listContactSubmissions: () -> (vec ContactSubmission);
+  listPracticeSessions: () -> (vec PracticeSession) query;
+  markLessonComplete: (lessonId: text) -> ();
+  savePracticeSession: (instrument: text, duration: nat) -> ();
+  submitContact: (name: text, email: text, message: text) -> ();
+}

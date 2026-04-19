@@ -1,0 +1,62 @@
+// Version: 1.0.0
+type BlogPost__262913828 =
+  {
+    author : Text;
+    content : Text;
+    excerpt : Text;
+    id : Text;
+    publishedAt : Timestamp__301639476;
+    slug : Text;
+    title : Text
+  };
+type ContactSubmission__703945685 =
+  {
+    email : Text;
+    message : Text;
+    name : Text;
+    submittedAt : Timestamp__301639476
+  };
+type LessonProgress__804648573 =
+  {
+    completed : Bool;
+    completedAt : Timestamp__301639476;
+    lessonId : Text;
+    userId : UserId__158757552
+  };
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type PracticeSession__189461520 =
+  {
+    date : Timestamp__301639476;
+    duration : Nat;
+    instrument : Text;
+    userId : UserId__158757552
+  };
+type Timestamp__301639476 = Int;
+type UserId__158757552 = Principal;
+actor {
+  stable contacts :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?ContactSubmission__703945685]];
+      var elementIndex : Nat__490723111
+    };
+  stable posts :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?BlogPost__262913828]];
+      var elementIndex : Nat__490723111
+    };
+  stable progress :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?LessonProgress__804648573]];
+      var elementIndex : Nat__490723111
+    };
+  stable sessions :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?PracticeSession__189461520]];
+      var elementIndex : Nat__490723111
+    }
+};
