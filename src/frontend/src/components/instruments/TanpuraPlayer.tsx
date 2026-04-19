@@ -6,8 +6,8 @@ import { useAudioEngine } from "../../hooks/useAudioEngine";
 const DRONE_NOTES = ["C2", "C3", "G3", "C4"];
 
 export function TanpuraPlayer() {
-  const { startAudio, createDroneSynth } = useAudioEngine();
-  const synthRef = useRef<ReturnType<typeof createDroneSynth> | null>(null);
+  const { startAudio, createTanpuraSynth } = useAudioEngine();
+  const synthRef = useRef<ReturnType<typeof createTanpuraSynth> | null>(null);
   const [playing, setPlaying] = useState(false);
   const [currentString, setCurrentString] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -23,7 +23,7 @@ export function TanpuraPlayer() {
 
   const start = useCallback(async () => {
     await startAudio();
-    if (!synthRef.current) synthRef.current = createDroneSynth();
+    if (!synthRef.current) synthRef.current = createTanpuraSynth();
     setPlaying(true);
     let idx = 0;
     const playString = () => {
@@ -32,8 +32,8 @@ export function TanpuraPlayer() {
       idx = (idx + 1) % DRONE_NOTES.length;
     };
     playString();
-    intervalRef.current = setInterval(playString, 700);
-  }, [startAudio, createDroneSynth]);
+    intervalRef.current = setInterval(playString, 900);
+  }, [startAudio, createTanpuraSynth]);
 
   const stop = useCallback(() => {
     if (intervalRef.current) clearInterval(intervalRef.current);
@@ -44,7 +44,10 @@ export function TanpuraPlayer() {
 
   return (
     <div className="space-y-6" data-ocid="tanpura.player">
-      <h2 className="font-display font-semibold text-foreground">Tanpura</h2>
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="font-display font-semibold text-foreground">Tanpura</h2>
+        <span className="text-xs text-accent/80">● FM drone synthesis</span>
+      </div>
 
       <div className="flex flex-col items-center gap-8 max-w-xs mx-auto py-8">
         {/* Strings visualization */}
@@ -94,7 +97,8 @@ export function TanpuraPlayer() {
       </div>
 
       <p className="text-xs text-muted-foreground text-center">
-        Continuous drone · Sa–Pa–Sa tuning · Classical Indian accompaniment
+        Continuous drone · Sa–Pa–Sa tuning · Classical Indian accompaniment · FM
+        synthesis for natural harmonics
       </p>
     </div>
   );

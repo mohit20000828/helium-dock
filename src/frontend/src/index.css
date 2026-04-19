@@ -206,6 +206,35 @@
     background-clip: text;
   }
 
+  /* Logo styling — geometric sound waves + H motif */
+  .logo-svg {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .logo-svg .h-letterform {
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+  }
+
+  .logo-svg .sound-waves {
+    animation: wave-pulse 3s ease-in-out infinite;
+  }
+
+  .logo-container {
+    @apply inline-flex items-center justify-center transition-smooth;
+  }
+
+  .logo-navbar {
+    @apply w-8 h-8;
+  }
+
+  .logo-hero {
+    @apply w-32 h-32;
+  }
+
+  .logo-icon {
+    @apply w-6 h-6;
+  }
+
   .key-white {
     @apply border border-border rounded-b-md cursor-pointer;
     background-color: oklch(var(--foreground) / 0.9);

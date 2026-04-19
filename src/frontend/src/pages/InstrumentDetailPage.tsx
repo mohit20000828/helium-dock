@@ -2,11 +2,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Link, useParams } from "@tanstack/react-router";
-import { ArrowLeft, Lightbulb, Music2 } from "lucide-react";
+import { ArrowLeft, Lightbulb, Music2, RotateCcw } from "lucide-react";
 import { motion } from "motion/react";
+import { toast } from "sonner";
 import { DemoPlayer } from "../components/DemoPlayer";
 import { InstrumentCard } from "../components/InstrumentCard";
-import { LandscapePrompt } from "../components/LandscapePrompt";
 import { Layout } from "../components/Layout";
 import { ReverbControl } from "../components/ReverbControl";
 import { DrumPadPlayer } from "../components/instruments/DrumPadPlayer";
@@ -19,6 +19,7 @@ import { TablaPlayer } from "../components/instruments/TablaPlayer";
 import { TanpuraPlayer } from "../components/instruments/TanpuraPlayer";
 import { VoiceTrainer } from "../components/instruments/VoiceTrainer";
 import { INSTRUMENTS } from "../data/instruments";
+import { useLandscape } from "../hooks/useLandscape";
 import type { NoteSequence } from "../types";
 
 // ─── Player map ──────────────────────────────────────────────────────────────
@@ -206,6 +207,24 @@ export function InstrumentDetailPage() {
   const { id } = useParams({ from: "/instruments/$id" });
   const instrument = INSTRUMENTS.find((i) => i.id === id);
   const PlayerComponent = INSTRUMENT_COMPONENTS[id];
+  const { isPortraitMobile } = useLandscape();
+
+  function handleRotateClick() {
+    const orientation = screen.orientation as ScreenOrientation & {
+      lock?: (o: string) => Promise<void>;
+    };
+    if (orientation && typeof orientation.lock === "function") {
+      orientation.lock("landscape").catch(() => {
+        toast("Rotate your device sideways for the best experience", {
+          duration: 4000,
+        });
+      });
+    } else {
+      toast("Rotate your device sideways for the best experience", {
+        duration: 4000,
+      });
+    }
+  }
 
   // Related instruments: up to 3 others, same category first
   const relatedInstruments = INSTRUMENTS.filter((i) => i.id !== id)
@@ -313,8 +332,7 @@ export function InstrumentDetailPage() {
           return null;
         })()}
 
-      {/* Landscape overlay */}
-      <LandscapePrompt />
+      {/* Landscape overlay removed — bottom rotate pill handles it */}
 
       <div className="min-h-screen bg-background" data-ocid="instrument.page">
         {/* ── Breadcrumb + header ── */}
@@ -381,7 +399,7 @@ export function InstrumentDetailPage() {
                 >
                   {instrument.category}
                 </Badge>
-                <ReverbControl data-ocid="instrument.reverb" />
+                <ReverbControl />
               </div>
             </div>
 
@@ -402,6 +420,22 @@ export function InstrumentDetailPage() {
         >
           <div className="container mx-auto max-w-5xl">
             <PlayerComponent />
+
+            {/* Landscape rotate hint — portrait mobile only */}
+            {isPortraitMobile && (
+              <div className="flex justify-center mt-5">
+                <button
+                  type="button"
+                  onClick={handleRotateClick}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-muted/70 border border-border text-muted-foreground text-xs font-medium hover:bg-muted transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  data-ocid="instrument.rotate.button"
+                  aria-label="Rotate device to landscape for best experience"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Rotate for best experience
+                </button>
+              </div>
+            )}
           </div>
         </motion.section>
 

@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as Tone from "tone";
 import { useAudioEngine } from "../../hooks/useAudioEngine";
@@ -16,36 +17,89 @@ const BLACK_MAP: Record<string, string | null> = {
   B: null,
 };
 
+/** Map note name to CDN filename (# → s) */
+const PIANO_NOTE_MAP: Record<string, string> = {
+  C3: "C3",
+  "C#3": "Cs3",
+  D3: "D3",
+  "D#3": "Ds3",
+  E3: "E3",
+  F3: "F3",
+  "F#3": "Fs3",
+  G3: "G3",
+  "G#3": "Gs3",
+  A3: "A3",
+  "A#3": "As3",
+  B3: "B3",
+  C4: "C4",
+  "C#4": "Cs4",
+  D4: "D4",
+  "D#4": "Ds4",
+  E4: "E4",
+  F4: "F4",
+  "F#4": "Fs4",
+  G4: "G4",
+  "G#4": "Gs4",
+  A4: "A4",
+  "A#4": "As4",
+  B4: "B4",
+  C5: "C5",
+  "C#5": "Cs5",
+  D5: "D5",
+  "D#5": "Ds5",
+  E5: "E5",
+  F5: "F5",
+  "F#5": "Fs5",
+  G5: "G5",
+  "G#5": "Gs5",
+  A5: "A5",
+};
+
 export function PianoPlayer() {
-  const { startAudio, createReverb } = useAudioEngine();
-  const synthRef = useRef<Tone.PolySynth | null>(null);
+  const { startAudio, createCDNSampler, createSynth, createReverb } =
+    useAudioEngine();
+  const samplerRef = useRef<Tone.Sampler | null>(null);
+  const fallbackRef = useRef<Tone.PolySynth | null>(null);
   const reverbRef = useRef<Tone.Reverb | null>(null);
   const [activeKeys, setActiveKeys] = useState<Set<string>>(new Set());
+  const [loadState, setLoadState] = useState<
+    "idle" | "loading" | "ready" | "fallback"
+  >("idle");
 
-  useEffect(
-    () => () => {
-      synthRef.current?.dispose();
+  useEffect(() => {
+    return () => {
+      samplerRef.current?.dispose();
+      fallbackRef.current?.dispose();
       reverbRef.current?.dispose();
-    },
-    [],
-  );
+    };
+  }, []);
 
   const initAudio = useCallback(async () => {
     await startAudio();
-    if (!synthRef.current) {
-      synthRef.current = new Tone.PolySynth(Tone.Synth, {
-        oscillator: { type: "sine" },
-        envelope: { attack: 0.005, decay: 0.3, sustain: 0.7, release: 1.2 },
-      }).toDestination();
-    }
-  }, [startAudio]);
+    if (samplerRef.current || fallbackRef.current) return;
+
+    setLoadState("loading");
+    samplerRef.current = createCDNSampler(
+      "piano",
+      PIANO_NOTE_MAP,
+      () => setLoadState("ready"),
+      () => {
+        // Fallback to synth if CDN fails
+        samplerRef.current?.dispose();
+        samplerRef.current = null;
+        fallbackRef.current = createSynth();
+        setLoadState("fallback");
+      },
+    );
+  }, [startAudio, createCDNSampler, createSynth]);
 
   const handleReverbChange = useCallback(
     (enabled: boolean, intensity: number) => {
       reverbRef.current?.dispose();
-      if (enabled && synthRef.current) {
+      const target = samplerRef.current ?? fallbackRef.current;
+      if (enabled && target) {
         reverbRef.current = createReverb(intensity);
-        synthRef.current.connect(reverbRef.current);
+        target.connect(reverbRef.current);
       }
     },
     [createReverb],
@@ -55,7 +109,12 @@ export function PianoPlayer() {
     async (note: string) => {
       await initAudio();
       setActiveKeys((p) => new Set(p).add(note));
-      synthRef.current?.triggerAttack(note);
+      const player = samplerRef.current ?? fallbackRef.current;
+      if (player instanceof Tone.Sampler) {
+        if (player.loaded) player.triggerAttack(note);
+      } else if (player instanceof Tone.PolySynth) {
+        player.triggerAttack(note);
+      }
     },
     [initAudio],
   );
@@ -66,7 +125,12 @@ export function PianoPlayer() {
       n.delete(note);
       return n;
     });
-    synthRef.current?.triggerRelease(note);
+    const player = samplerRef.current ?? fallbackRef.current;
+    if (player instanceof Tone.Sampler) {
+      if (player.loaded) player.triggerRelease(note);
+    } else if (player instanceof Tone.PolySynth) {
+      player.triggerRelease(note);
+    }
   }, []);
 
   return (
@@ -74,6 +138,31 @@ export function PianoPlayer() {
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="font-display font-semibold text-foreground">Piano</h2>
         <ReverbControl onReverbChange={handleReverbChange} />
+        {loadState === "loading" && (
+          <span
+            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            data-ocid="piano.loading_state"
+          >
+            <Loader2 className="w-3 h-3 animate-spin" />
+            Loading samples…
+          </span>
+        )}
+        {loadState === "ready" && (
+          <span
+            className="text-xs text-accent/80"
+            data-ocid="piano.success_state"
+          >
+            ● Real samples
+          </span>
+        )}
+        {loadState === "fallback" && (
+          <span
+            className="text-xs text-muted-foreground"
+            data-ocid="piano.error_state"
+          >
+            Synth mode
+          </span>
+        )}
       </div>
 
       <div className="overflow-x-auto pb-4">

@@ -20,5 +20,5 @@ export function useLandscape() {
     };
   }, []);
 
-  return { shouldShowPrompt };
+  return { shouldShowPrompt, isPortraitMobile: shouldShowPrompt };
 }

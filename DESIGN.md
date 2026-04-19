@@ -45,6 +45,19 @@ Music learning platform blending Indian classical warmth with modern digital cla
 
 ## Assets
 - Hero: /assets/generated/hero-music-bg.dim_1600x900.jpg
+- Logo: Geometric sound waves + H motif SVG (minimalist tech-music fusion)
+- Navbar logo: 32px height, gradient-primary + gradient-accent, responsive
+- Hero badge: 128px+ with wordmark, full visual presence
 - Fonts: SpaceGrotesk.woff2, DMSans.woff2, JetBrainsMono.woff2
 - Icons: Lucide (outline, 16–24px)
+
+## Logo Design System
+| Element | Style | Purpose |
+|---------|-------|---------|
+| H letterform | Geometric, gradient-primary | Core brand identifier |
+| Sound waves | Curved paths, gradient-accent | Music + audio playback metaphor |
+| Crossbar | Gradient-accent accent | Frequency/bridge concept |
+| Scale range | 24px–128px+ fluid | Navbar to hero badge responsiveness |
+| Animation | wave-pulse 3s infinite | Subtle motion, active state suggestion |
+
 

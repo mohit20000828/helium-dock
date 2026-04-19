@@ -127,6 +127,10 @@ export default {
           "0%, 100%": { transform: "translateY(0px)" },
           "50%": { transform: "translateY(-8px)" },
         },
+        "wave-pulse": {
+          "0%, 100%": { opacity: "0.85" },
+          "50%": { opacity: "1" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -139,6 +143,7 @@ export default {
         "pad-hit": "pad-hit 0.15s ease-out",
         "pulse-accent": "pulse-accent 2s ease-in-out infinite",
         float: "float 3s ease-in-out infinite",
+        "wave-pulse": "wave-pulse 3s ease-in-out infinite",
       },
     },
   },

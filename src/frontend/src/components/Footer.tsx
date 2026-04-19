@@ -1,6 +1,7 @@
 import { Separator } from "@/components/ui/separator";
 import { Link } from "@tanstack/react-router";
-import { Heart, Music } from "lucide-react";
+import { Heart } from "lucide-react";
+import { HeliumLogo } from "./HeliumLogo";
 
 const QUICK_LINKS = [
   { label: "Instruments", to: "/instruments" },
@@ -28,12 +29,7 @@ export function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg gradient-primary-bg flex items-center justify-center shadow-subtle">
-                <Music className="w-4 h-4 text-primary-foreground" />
-              </div>
-              <span className="font-display font-bold text-lg text-foreground">
-                Helium<span className="text-gradient-accent">Dock</span>
-              </span>
+              <HeliumLogo size="sm" showWordmark={true} />
             </div>
             <p className="text-sm text-muted-foreground max-w-56 leading-relaxed">
               Play Online Instruments, Learn Easily, Practice Daily.

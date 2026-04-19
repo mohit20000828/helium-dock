@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import * as Tone from "tone";
 import { useAudioEngine } from "../../hooks/useAudioEngine";
 
 const CHORDS: Record<string, string[]> = {
@@ -16,47 +18,101 @@ const CHORDS: Record<string, string[]> = {
 
 const SINGLE_NOTES = ["E4", "F4", "G4", "A4", "B4", "C5", "D5", "E5"];
 
+/** CDN note map for acoustic guitar */
+const GUITAR_NOTE_MAP: Record<string, string> = {
+  A2: "A2",
+  "A#2": "As2",
+  B2: "B2",
+  C3: "C3",
+  "C#3": "Cs3",
+  D3: "D3",
+  "D#3": "Ds3",
+  E3: "E3",
+  F3: "F3",
+  "F#3": "Fs3",
+  G3: "G3",
+  "G#3": "Gs3",
+  A3: "A3",
+  "A#3": "As3",
+  B3: "B3",
+  C4: "C4",
+  "C#4": "Cs4",
+  D4: "D4",
+  "D#4": "Ds4",
+  E4: "E4",
+  F4: "F4",
+  "F#4": "Fs4",
+  G4: "G4",
+  "G#4": "Gs4",
+  A4: "A4",
+  "A#4": "As4",
+  B4: "B4",
+  C5: "C5",
+};
+
 export function GuitarPlayer() {
-  const { startAudio, createPluckSynth } = useAudioEngine();
-  const synthRef = useRef<ReturnType<typeof createPluckSynth> | null>(null);
+  const { startAudio, createCDNSampler, createPluckSynth } = useAudioEngine();
+  const samplerRef = useRef<Tone.Sampler | null>(null);
+  const fallbackRef = useRef<Tone.PluckSynth | null>(null);
   const [mode, setMode] = useState<"chords" | "notes">("chords");
   const [activeChord, setActiveChord] = useState<string | null>(null);
+  const [loadState, setLoadState] = useState<
+    "idle" | "loading" | "ready" | "fallback"
+  >("idle");
 
-  useEffect(
-    () => () => {
-      synthRef.current?.dispose();
-    },
-    [],
-  );
+  useEffect(() => {
+    return () => {
+      samplerRef.current?.dispose();
+      fallbackRef.current?.dispose();
+    };
+  }, []);
 
   const initAudio = useCallback(async () => {
     await startAudio();
-    if (!synthRef.current) synthRef.current = createPluckSynth();
-  }, [startAudio, createPluckSynth]);
+    if (samplerRef.current || fallbackRef.current) return;
+
+    setLoadState("loading");
+    samplerRef.current = createCDNSampler(
+      "guitar-acoustic",
+      GUITAR_NOTE_MAP,
+      () => setLoadState("ready"),
+      () => {
+        samplerRef.current?.dispose();
+        samplerRef.current = null;
+        fallbackRef.current = createPluckSynth();
+        setLoadState("fallback");
+      },
+    );
+  }, [startAudio, createCDNSampler, createPluckSynth]);
+
+  const playNote = useCallback(
+    async (note: string) => {
+      await initAudio();
+      const player = samplerRef.current ?? fallbackRef.current;
+      if (player instanceof Tone.Sampler) {
+        if (player.loaded) player.triggerAttack(note);
+      } else if (player instanceof Tone.PluckSynth) {
+        player.triggerAttack(note);
+      }
+    },
+    [initAudio],
+  );
 
   const strumChord = useCallback(
     async (name: string, notes: string[]) => {
       await initAudio();
       setActiveChord(name);
       notes.forEach((note, i) => {
-        setTimeout(() => synthRef.current?.triggerAttack(note), i * 40);
+        setTimeout(() => playNote(note), i * 50);
       });
-      setTimeout(() => setActiveChord(null), 500);
+      setTimeout(() => setActiveChord(null), 600);
     },
-    [initAudio],
-  );
-
-  const pluckNote = useCallback(
-    async (note: string) => {
-      await initAudio();
-      synthRef.current?.triggerAttack(note);
-    },
-    [initAudio],
+    [initAudio, playNote],
   );
 
   return (
     <div className="space-y-5" data-ocid="guitar.player">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <h2 className="font-display font-semibold text-foreground">Guitar</h2>
         <div className="flex rounded-lg border border-border overflow-hidden">
           <Button
@@ -84,6 +140,31 @@ export function GuitarPlayer() {
             Single Notes
           </Button>
         </div>
+        {loadState === "loading" && (
+          <span
+            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            data-ocid="guitar.loading_state"
+          >
+            <Loader2 className="w-3 h-3 animate-spin" />
+            Loading samples…
+          </span>
+        )}
+        {loadState === "ready" && (
+          <span
+            className="text-xs text-accent/80"
+            data-ocid="guitar.success_state"
+          >
+            ● Real samples
+          </span>
+        )}
+        {loadState === "fallback" && (
+          <span
+            className="text-xs text-muted-foreground"
+            data-ocid="guitar.error_state"
+          >
+            Synth mode
+          </span>
+        )}
       </div>
 
       {mode === "chords" ? (
@@ -114,10 +195,10 @@ export function GuitarPlayer() {
               key={note}
               type="button"
               className="w-12 h-12 border border-border rounded-lg bg-muted/40 hover:bg-primary/20 active:scale-95 transition-smooth font-mono text-xs text-foreground font-medium cursor-pointer"
-              onMouseDown={() => pluckNote(note)}
+              onMouseDown={() => playNote(note)}
               onTouchStart={(e) => {
                 e.preventDefault();
-                pluckNote(note);
+                playNote(note);
               }}
               data-ocid={`guitar.note.${i + 1}`}
             >

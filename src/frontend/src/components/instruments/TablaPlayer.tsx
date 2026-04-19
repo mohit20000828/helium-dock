@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type * as Tone from "tone";
 import { useAudioEngine } from "../../hooks/useAudioEngine";
 
 const TABLA_PADS = [
@@ -62,23 +63,42 @@ const TABLA_PADS = [
 ];
 
 export function TablaPlayer() {
-  const { startAudio, createMembraneSynth } = useAudioEngine();
-  const synthRef = useRef<ReturnType<typeof createMembraneSynth> | null>(null);
+  const { startAudio, createTablaSynth } = useAudioEngine();
+  // Use an array of synths for polyphony-like rapid hits
+  const synthPoolRef = useRef<Tone.MembraneSynth[]>([]);
+  const poolIndexRef = useRef(0);
   const [activePads, setActivePads] = useState<Set<string>>(new Set());
 
-  useEffect(
-    () => () => {
-      synthRef.current?.dispose();
-    },
-    [],
-  );
+  useEffect(() => {
+    return () => {
+      for (const s of synthPoolRef.current) s.dispose();
+      synthPoolRef.current = [];
+    };
+  }, []);
+
+  const initAudio = useCallback(async () => {
+    await startAudio();
+    if (synthPoolRef.current.length === 0) {
+      // Pool of 4 synths for rapid polyphonic hits
+      synthPoolRef.current = Array.from({ length: 4 }, () =>
+        createTablaSynth(),
+      );
+    }
+  }, [startAudio, createTablaSynth]);
 
   const hitPad = useCallback(
     async (id: string, note: string) => {
-      await startAudio();
-      if (!synthRef.current) synthRef.current = createMembraneSynth();
+      await initAudio();
       setActivePads((prev) => new Set(prev).add(id));
-      synthRef.current.triggerAttackRelease(note, "8n");
+
+      // Round-robin through synth pool for overlapping hits
+      const synth =
+        synthPoolRef.current[
+          poolIndexRef.current % synthPoolRef.current.length
+        ];
+      poolIndexRef.current++;
+      synth.triggerAttackRelease(note, "8n");
+
       setTimeout(
         () =>
           setActivePads((prev) => {
@@ -89,12 +109,17 @@ export function TablaPlayer() {
         200,
       );
     },
-    [startAudio, createMembraneSynth],
+    [initAudio],
   );
 
   return (
     <div className="space-y-4" data-ocid="tabla.player">
-      <h2 className="font-display font-semibold text-foreground">Tabla</h2>
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="font-display font-semibold text-foreground">Tabla</h2>
+        <span className="text-xs text-accent/80">
+          ● Enhanced membrane synthesis
+        </span>
+      </div>
       <div className="grid grid-cols-4 gap-3 max-w-lg">
         {TABLA_PADS.map((pad, i) => (
           <button
@@ -124,7 +149,7 @@ export function TablaPlayer() {
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        Tap pads to play · Touch optimized
+        Tap pads to play · Polyphonic pool · Touch optimized
       </p>
     </div>
   );

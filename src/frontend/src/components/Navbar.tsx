@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Menu, Moon, Music, Sun, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTheme } from "../hooks/useTheme";
+import { HeliumLogo } from "./HeliumLogo";
 
 const NAV_LINKS = [
   { label: "Home", to: "/" },
@@ -45,15 +46,10 @@ export function Navbar() {
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center gap-2.5 group"
+            className="flex items-center group hover:opacity-90 transition-smooth"
             data-ocid="navbar.logo.link"
           >
-            <div className="w-8 h-8 rounded-lg gradient-primary-bg flex items-center justify-center shadow-subtle">
-              <Music className="w-4 h-4 text-primary-foreground" />
-            </div>
-            <span className="font-display font-bold text-lg tracking-tight text-foreground">
-              Helium<span className="text-gradient-accent ml-0.5">Dock</span>
-            </span>
+            <HeliumLogo size="sm" showWordmark={true} />
           </Link>
 
           {/* Desktop nav */}
@@ -132,14 +128,7 @@ export function Navbar() {
         data-ocid="navbar.mobile.drawer"
       >
         <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-md gradient-primary-bg flex items-center justify-center">
-              <Music className="w-3.5 h-3.5 text-primary-foreground" />
-            </div>
-            <span className="font-display font-bold text-base text-foreground">
-              Helium Dock
-            </span>
-          </div>
+          <HeliumLogo size="sm" showWordmark={true} />
           <Button
             variant="ghost"
             size="icon"

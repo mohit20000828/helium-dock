@@ -29,8 +29,8 @@ const DEMO_SEQUENCE = [
 ];
 
 export function HarmoniumPlayer() {
-  const { startAudio, createSynth, createReverb } = useAudioEngine();
-  const synthRef = useRef<ReturnType<typeof createSynth> | null>(null);
+  const { startAudio, createHarmoniumSynth, createReverb } = useAudioEngine();
+  const synthRef = useRef<Tone.PolySynth<Tone.FMSynth> | null>(null);
   const reverbRef = useRef<Tone.Reverb | null>(null);
   const [activeKeys, setActiveKeys] = useState<Set<string>>(new Set());
   const [reverbEnabled, setReverbEnabled] = useState(false);
@@ -45,9 +45,9 @@ export function HarmoniumPlayer() {
   const initAudio = useCallback(async () => {
     await startAudio();
     if (!synthRef.current) {
-      synthRef.current = createSynth();
+      synthRef.current = createHarmoniumSynth();
     }
-  }, [startAudio, createSynth]);
+  }, [startAudio, createHarmoniumSynth]);
 
   const handleReverbChange = useCallback(
     (enabled: boolean, intensity: number) => {
@@ -103,6 +103,7 @@ export function HarmoniumPlayer() {
           onNotePlay={handleDemoNote}
           label="Play Sa Re Ga"
         />
+        <span className="text-xs text-accent/80">● FM Synthesis</span>
       </div>
 
       {/* Keyboard */}
@@ -174,7 +175,7 @@ export function HarmoniumPlayer() {
 
       <p className="text-xs text-muted-foreground">
         {reverbEnabled ? "🔊 Reverb ON" : "Touch or click any key to play"} ·
-        Polyphonic · {OCTAVES.length} octaves
+        FMSynth Polyphonic · {OCTAVES.length} octaves
       </p>
     </div>
   );
